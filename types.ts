@@ -1,3 +1,4 @@
+
 export enum Pace {
   RELAXED = 'Relaxed',
   MODERATE = 'Moderate',
@@ -10,6 +11,8 @@ export enum Budget {
   LUXURY = 'Luxury'
 }
 
+export type TripType = 'Solo' | 'Partner' | 'Friends' | 'Family';
+
 export interface TravelFormData {
   destination: string;
   dateRange: string;
@@ -18,6 +21,9 @@ export interface TravelFormData {
   groupDescription: string;
   interests: string;
   imageBase64?: string;
+  // New fields
+  tripType?: TripType;
+  hasPets?: boolean;
 }
 
 export interface TransitInfo {
@@ -38,6 +44,8 @@ export interface ItineraryItem {
   lat?: number;
   lng?: number;
   website?: string;
+  imageUrl?: string; // New: Public image URL
+  reviewUrl?: string; // New: Link to reviews (TripAdvisor/Google Maps)
   transitToNext?: TransitInfo; // Info on how to get to the NEXT item
 }
 

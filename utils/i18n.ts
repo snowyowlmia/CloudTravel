@@ -1,3 +1,5 @@
+
+
 export type Language = 'en' | 'zh';
 
 export const translations = {
@@ -8,16 +10,18 @@ export const translations = {
     placeholderDest: "Where to? (e.g., Kyoto, Hawaii)",
     tripDetails: "Trip Details",
     tripDetailsSub: "Let's personalize your experience to",
-    uploadPhoto: "Upload Group Photo",
-    changePhoto: "Change Photo",
-    analyzing: "Analyzing photo...",
+    uploadPhoto: "Group Photo",
+    uploadPlan: "Upload Plan",
+    changePhoto: "Change",
+    analyzing: "Analyzing...",
+    analyzingPlan: "Reading Plan...",
     labelDest: "Destination",
     labelDates: "Dates",
     labelBudget: "Budget",
     labelPace: "Pace",
     labelGroup: "Who is traveling?",
     placeholderGroup: "Describe your group or upload a photo to auto-fill...",
-    labelInterests: "Special Interests",
+    labelInterests: "Special Interests & Notes",
     btnGenerate: "Generate Itinerary",
     loadingTitle: "Reimagining your journey to",
     loadingSub: "Crafting personalized experiences for your group.",
@@ -53,8 +57,31 @@ export const translations = {
     location: "Location",
     time: "Time",
     transitDetails: "Transit to next stop",
+    returnToHotel: "Return to Hotel",
     distance: "Distance",
-    duration: "Duration"
+    duration: "Duration",
+    loadingMessages: [
+      "Scouting the best local spots...",
+      "Calculating the perfect route...",
+      "Checking the weather forecast...",
+      "Finding hidden gems...",
+      "Curating dining experiences...",
+      "Polishing your itinerary details...",
+      "Looking for the best photo ops...",
+      "Optimizing for your group's pace..."
+    ],
+    // New Trip Type Translations
+    tripTypeTitle: "What kind of trip are you planning?",
+    tripTypeSelectOne: "Select one.",
+    tripTypeSolo: "Solo trip",
+    tripTypePartner: "Partner trip",
+    tripTypeFriends: "Friends trip",
+    tripTypeFamily: "Family trip",
+    tripTypePets: "Are you traveling with pets?",
+    yes: "Yes",
+    no: "No",
+    back: "Back",
+    next: "Next"
   },
   zh: {
     appName: "云旅行",
@@ -64,15 +91,17 @@ export const translations = {
     tripDetails: "行程详情",
     tripDetailsSub: "为您定制专属旅程：",
     uploadPhoto: "上传合照",
-    changePhoto: "更换照片",
+    uploadPlan: "上传预订",
+    changePhoto: "更换",
     analyzing: "正在分析...",
+    analyzingPlan: "识别中...",
     labelDest: "目的地",
     labelDates: "日期",
     labelBudget: "预算",
     labelPace: "节奏",
     labelGroup: "出行人员",
     placeholderGroup: "描述您的团队或上传照片自动填充...",
-    labelInterests: "特别兴趣",
+    labelInterests: "特别兴趣与备注",
     btnGenerate: "生成行程",
     loadingTitle: "正在为您规划前往",
     loadingSub: "正在为您的团队打造个性化体验...",
@@ -108,8 +137,31 @@ export const translations = {
     location: "地点",
     time: "时间",
     transitDetails: "前往下一站",
+    returnToHotel: "返回酒店",
     distance: "距离",
-    duration: "时长"
+    duration: "时长",
+    loadingMessages: [
+      "正在搜寻当地最佳景点...",
+      "正在计算最优路线...",
+      "正在查看当地天气...",
+      "正在挖掘隐藏的宝藏...",
+      "正在为您挑选地道美食...",
+      "正在打磨行程细节...",
+      "正在寻找最佳拍照点...",
+      "正在根据您的节奏优化行程..."
+    ],
+    // New Trip Type Translations
+    tripTypeTitle: "您计划什么样的旅行？",
+    tripTypeSelectOne: "请选择一项。",
+    tripTypeSolo: "独自旅行",
+    tripTypePartner: "情侣/伴侣",
+    tripTypeFriends: "朋友结伴",
+    tripTypeFamily: "家庭出游",
+    tripTypePets: "是否携带宠物？",
+    yes: "是",
+    no: "否",
+    back: "返回",
+    next: "下一步"
   }
 };
 

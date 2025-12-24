@@ -1,5 +1,5 @@
-import { GoogleGenAI, Type } from "@google/genai";
-import { TravelFormData, ItineraryResult, Budget, Pace } from "../types";
+import { GoogleGenAI } from "@google/genai";
+import { TravelFormData, ItineraryResult, Budget, Pace, ItineraryItem } from "../types";
 
 const apiKey = process.env.API_KEY || '';
 const ai = new GoogleGenAI({ apiKey });
@@ -17,7 +17,7 @@ export const analyzeGroupPhoto = async (base64Data: string): Promise<string> => 
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash-image',
+      model: 'gemini-3-flash-preview',
       contents: {
         parts: [
           {
@@ -36,6 +36,44 @@ export const analyzeGroupPhoto = async (base64Data: string): Promise<string> => 
   } catch (error) {
     console.error("Vision error:", error);
     return "Travelers (Could not analyze image)";
+  }
+};
+
+/**
+ * Extracts travel details from a booking screenshot (flight, hotel, map).
+ */
+export const extractPlanFromImage = async (base64Data: string): Promise<Partial<TravelFormData> & { bookingNotes?: string }> => {
+  if (!apiKey) return {};
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-flash-preview',
+      contents: {
+        parts: [
+          {
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: base64Data
+            }
+          },
+          {
+            text: `Analyze this travel document/screenshot (flight, hotel, or map). 
+            Extract the Destination and Date Range. 
+            Also summarize key booking details (e.g. "Staying at Arizona Grand Resort", "Arriving PHX at 10am") to be added to notes.
+            
+            Return JSON: { "destination": string, "dateRange": string, "bookingNotes": string }`
+          }
+        ]
+      },
+      config: {
+        responseMimeType: "application/json"
+      }
+    });
+    
+    return JSON.parse(cleanJson(response.text || "{}"));
+  } catch (error) {
+    console.error("Plan extraction error:", error);
+    return {};
   }
 };
 
@@ -145,11 +183,78 @@ export const extractInfoFromChat = async (conversationText: string): Promise<Par
       }
     });
 
-    return JSON.parse(cleanJson(response.text));
+    return JSON.parse(cleanJson(response.text || "{}"));
   } catch (error) {
     console.error("Extraction error", error);
     return {};
   }
+};
+
+/**
+ * Generates an alternative item for a specific slot.
+ */
+export const getAlternativeActivity = async (
+    originalItem: ItineraryItem, 
+    destination: string,
+    groupDescription: string,
+    nextItemLocation: string | undefined,
+    lang: 'en' | 'zh'
+): Promise<ItineraryItem> => {
+    if (!apiKey) throw new Error("No API Key");
+
+    const prompt = `
+    The user wants to "Flip" (replace) an activity in their itinerary with a different alternative.
+    
+    Current Activity to Replace:
+    - Title: ${originalItem.title}
+    - Location: ${originalItem.location}
+    - Time: ${originalItem.time}
+    - Description: ${originalItem.description}
+
+    Context:
+    - Destination: ${destination}
+    - Group: ${groupDescription}
+    - Next Activity Location (if any): ${nextItemLocation || "None/End of day"}
+    - Language: ${lang === 'zh' ? "Chinese (Simplified)" : "English"}
+
+    Task:
+    Provide ONE alternative activity that:
+    1. Fits the same time slot (${originalItem.time}).
+    2. Is geographically close to the original location (so it fits the route).
+    3. Is suitable for the group type.
+    4. Is DIFFERENT from the current activity (e.g., if current is a museum, suggest a park or cafe, or a different museum).
+    5. Includes updated transit info to the *next* activity if a next location is provided.
+
+    Return valid JSON matching the 'ItineraryItem' structure exactly:
+    {
+      "time": "${originalItem.time}",
+      "title": "string",
+      "description": "string",
+      "location": "string",
+      "lat": number,
+      "lng": number,
+      "type": "food" | "activity" | "relax",
+      "estimatedCost": "string",
+      "tip": "string",
+      "website": "string",
+      "imageUrl": "string (Direct URL to a high quality image)",
+      "reviewUrl": "string",
+      "transitToNext": { "mode": "string", "duration": "string", "distance": "string", "details": "string" } (Calculate this roughly based on distance to ${nextItemLocation})
+    }
+    `;
+
+    const response = await ai.models.generateContent({
+        model: 'gemini-3-flash-preview',
+        contents: prompt,
+        config: {
+            tools: [{ googleSearch: {} }],
+            responseMimeType: "application/json"
+        }
+    });
+
+    const text = response.text;
+    if (!text) throw new Error("Empty response");
+    return JSON.parse(cleanJson(text));
 };
 
 /**
@@ -162,7 +267,7 @@ export const generateItinerary = async (formData: TravelFormData, lang: 'en' | '
     Create a highly detailed, modern travel itinerary for:
     Destination: ${formData.destination}
     Dates: ${formData.dateRange}
-    Group: ${formData.groupDescription}
+    Group: ${formData.groupDescription} (Trip Type: ${formData.tripType || 'General'}, Pets: ${formData.hasPets ? 'Yes' : 'No'})
     Budget: ${formData.budget}
     Pace: ${formData.pace}
     Interests: ${formData.interests}
@@ -189,7 +294,9 @@ export const generateItinerary = async (formData: TravelFormData, lang: 'en' | '
               "type": "food" | "activity" | "relax" | "transit",
               "estimatedCost": "string",
               "tip": "A helpful insider tip",
-              "website": "string (official url if known, else null)",
+              "website": "string (The official website URL. IMPORTANT: If no official website exists, you MUST provide a relevant TripAdvisor link instead. Do not return null.)",
+              "imageUrl": "string (Use Google Search to find a high-quality DIRECT image URL for this specific location. PREFER URLs from 'upload.wikimedia.org' or official tourism sites that end in .jpg or .png. Avoid URLs that are just HTML pages. Return null if a direct image link cannot be found.)",
+              "reviewUrl": "string (Use Google Search to find the specific TripAdvisor or Google Maps Reviews URL for this location. Do not return null.)",
               "transitToNext": {
                  "mode": "string (Walk/Bus/Metro/Taxi)",
                  "duration": "string (e.g. 15 mins)",
@@ -202,10 +309,22 @@ export const generateItinerary = async (formData: TravelFormData, lang: 'en' | '
       ]
     }
     
-    IMPORTANT: 
-    1. Provide realistic latitude (lat) and longitude (lng) for each specific location.
-    2. For 'transitToNext', calculate realistic transport info to reach the NEXT item in the list. If it is the last item of the day, 'transitToNext' should be null.
-    3. Make it personalized to the group description (e.g. kid friendly if children mentioned).
+    IMPORTANT LOGICAL ROUTING RULES (MUST FOLLOW):
+    1. **Day 1 (Arrival)**: 
+       - The 1st item MUST be the Arrival (Airport/Train Station). Title must include "Airport" or "Station" (or "机场"/"车站").
+       - The 2nd item should be "Check-in at [Hotel Name]".
+    
+    2. **Middle Days (Day 2 to Day N-1)**:
+       - The 1st item MUST be "Depart from [Hotel Name]" (Time approx 9:00 AM). Title must include the Hotel name. This ensures the map route starts correctly.
+       - The LAST item of the day must be "Return to [Hotel Name]".
+    
+    3. **Last Day (Departure)**:
+       - The 1st item MUST be "Check-out from [Hotel Name]".
+       - The LAST item MUST be "Arrive at Airport/Station" for departure.
+    
+    Other Rules:
+    - Provide realistic latitude (lat) and longitude (lng) for each specific location.
+    - Make it personalized to the group description (e.g. kid friendly if children mentioned).
     ${lang === 'zh' ? "Ensure all text fields (summary, theme, title, description, tip, weatherForecast, transit details) are in Simplified Chinese." : ""}
   `;
 
@@ -213,9 +332,22 @@ export const generateItinerary = async (formData: TravelFormData, lang: 'en' | '
     model: 'gemini-3-flash-preview', 
     contents: prompt,
     config: {
+      tools: [{ googleSearch: {} }], // Enable Search to find real images and reviews
       responseMimeType: "application/json"
     }
   });
 
-  return JSON.parse(cleanJson(response.text));
+  const text = response.text;
+  if (!text) {
+      throw new Error("Model returned empty response");
+  }
+
+  const result = JSON.parse(cleanJson(text));
+  
+  // Strict Validation: If no days, throw error so App.tsx can show alert and let user retry
+  if (!result.days || !Array.isArray(result.days) || result.days.length === 0) {
+      throw new Error("Generated itinerary is empty or invalid");
+  }
+  
+  return result;
 };

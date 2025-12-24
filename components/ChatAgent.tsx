@@ -35,7 +35,6 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({ onApplyData, lang }) => {
     setMessages(prev => [...prev, { role: 'user', text: userMsg }]);
     setIsTyping(true);
 
-    // Format history for Gemini API
     const history = messages.map(m => ({
         role: m.role,
         parts: [{ text: m.text }]
@@ -57,21 +56,19 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({ onApplyData, lang }) => {
 
   return (
     <>
-      {/* Floating Button */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 bg-morandi-500 hover:bg-morandi-600 text-white p-4 rounded-full shadow-lg transition-all z-50 flex items-center gap-2"
+          className="fixed bottom-6 right-6 bg-cosmos-500 hover:bg-cosmos-600 text-white p-4 rounded-full shadow-lg transition-all z-50 flex items-center gap-2"
         >
           <MessageCircle size={24} />
           <span className="font-medium pr-2">{t.chatPlan}</span>
         </button>
       )}
 
-      {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 w-96 h-[500px] bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden border border-morandi-200 animate-in slide-in-from-bottom-10 fade-in duration-300">
-          <div className="bg-morandi-500 p-4 flex justify-between items-center text-white">
+        <div className="fixed bottom-6 right-6 w-96 h-[500px] bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden border border-cosmos-200 animate-in slide-in-from-bottom-10 fade-in duration-300">
+          <div className="bg-cosmos-500 p-4 flex justify-between items-center text-white">
             <h3 className="font-medium flex items-center gap-2">
                 <Wand2 size={16} /> {t.chatTitle}
             </h3>
@@ -85,8 +82,8 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({ onApplyData, lang }) => {
               <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[80%] px-4 py-2 rounded-2xl text-sm ${
                   m.role === 'user' 
-                    ? 'bg-morandi-500 text-white rounded-br-none' 
-                    : 'bg-white border border-morandi-100 text-morandi-800 rounded-bl-none shadow-sm'
+                    ? 'bg-cosmos-500 text-white rounded-br-none' 
+                    : 'bg-white border border-cosmos-100 text-cosmos-800 rounded-bl-none shadow-sm'
                 }`}>
                   {m.text}
                 </div>
@@ -94,23 +91,22 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({ onApplyData, lang }) => {
             ))}
             {isTyping && (
                <div className="flex justify-start">
-               <div className="bg-white px-4 py-3 rounded-2xl rounded-bl-none border border-morandi-100 shadow-sm flex gap-1">
-                 <div className="w-2 h-2 bg-morandi-300 rounded-full animate-bounce" />
-                 <div className="w-2 h-2 bg-morandi-300 rounded-full animate-bounce delay-75" />
-                 <div className="w-2 h-2 bg-morandi-300 rounded-full animate-bounce delay-150" />
+               <div className="bg-white px-4 py-3 rounded-2xl rounded-bl-none border border-cosmos-100 shadow-sm flex gap-1">
+                 <div className="w-2 h-2 bg-cosmos-300 rounded-full animate-bounce" />
+                 <div className="w-2 h-2 bg-cosmos-300 rounded-full animate-bounce delay-75" />
+                 <div className="w-2 h-2 bg-cosmos-300 rounded-full animate-bounce delay-150" />
                </div>
              </div>
             )}
             <div ref={bottomRef} />
           </div>
 
-          {/* Action Area */}
-          <div className="p-3 bg-white border-t border-morandi-100">
+          <div className="p-3 bg-white border-t border-cosmos-100">
              {messages.length > 2 && (
                 <button 
                     onClick={handleApply}
                     disabled={isExtracting}
-                    className="w-full mb-3 bg-morandi-100 text-morandi-700 text-xs py-2 rounded-lg hover:bg-morandi-200 transition-colors flex items-center justify-center gap-2"
+                    className="w-full mb-3 bg-cosmos-100 text-cosmos-700 text-xs py-2 rounded-lg hover:bg-cosmos-200 transition-colors flex items-center justify-center gap-2"
                 >
                     {isExtracting ? <Loader2 size={14} className="animate-spin"/> : <Wand2 size={14} />}
                     {t.autoFill}
@@ -123,11 +119,11 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({ onApplyData, lang }) => {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                 placeholder={t.typeDetails}
-                className="flex-1 bg-sand-50 border border-morandi-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-morandi-400"
+                className="flex-1 bg-sand-50 border border-cosmos-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-cosmos-400"
               />
               <button 
                 onClick={handleSend}
-                className="bg-morandi-500 text-white p-2 rounded-full hover:bg-morandi-600 transition-colors"
+                className="bg-cosmos-500 text-white p-2 rounded-full hover:bg-cosmos-600 transition-colors"
               >
                 <Send size={18} />
               </button>
