@@ -5,7 +5,7 @@ import { analyzeGroupPhoto, generateItinerary, extractPlanFromImage } from './se
 import { ChatAgent } from './components/ChatAgent';
 import { ItineraryView } from './components/ItineraryView';
 import { decodeStateFromUrl } from './utils/shareUtils';
-import { Upload, MapPin, Calendar, Users, Loader, Sparkles, ArrowRight, Languages, ReceiptText, Check, Cloud, Plane, User, Heart, Baby, CheckCircle2 } from 'lucide-react';
+import { Upload, MapPin, Calendar, Users, Loader, Sparkles, ArrowRight, Languages, ReceiptText, Check, Cloud, Plane, User, Heart, Baby, CheckCircle2, ImagePlus } from 'lucide-react';
 import { translations, Language, budgetLabels, paceLabels } from './utils/i18n';
 
 // Default initial state
@@ -32,6 +32,7 @@ function App() {
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const planInputRef = useRef<HTMLInputElement>(null);
+  const tripTypeFileInputRef = useRef<HTMLInputElement>(null); // Dedicated ref for the Trip Type step
 
   const t = translations[lang];
 
@@ -283,7 +284,7 @@ function App() {
                     <h2 className="text-3xl md:text-4xl font-bold text-center text-cosmos-900 mb-2">{t.tripTypeTitle}</h2>
                     <p className="text-center text-cosmos-500 mb-10">{t.tripTypeSelectOne}</p>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
                         {[
                             { id: 'Solo', icon: User, label: t.tripTypeSolo },
                             { id: 'Partner', icon: Heart, label: t.tripTypePartner },
@@ -314,6 +315,34 @@ function App() {
                         })}
                     </div>
 
+                    {/* NEW: Early Cloud Travel Photo Upload Section */}
+                    <div className="mb-10 w-full max-w-lg mx-auto">
+                        <input type="file" ref={tripTypeFileInputRef} className="hidden" accept="image/*" onChange={handleImageUpload} />
+                        <div 
+                            onClick={() => tripTypeFileInputRef.current?.click()}
+                            className="bg-white/40 hover:bg-white/70 border-2 border-dashed border-cosmos-300 hover:border-cosmos-500 rounded-2xl p-4 md:p-6 cursor-pointer transition-all group relative overflow-hidden flex items-center gap-4"
+                        >
+                             <div className="bg-cosmos-100 p-3 rounded-full text-cosmos-600 group-hover:bg-cosmos-600 group-hover:text-white transition-colors shrink-0">
+                                 {analyzingImage ? <Loader size={24} className="animate-spin" /> : formData.imageBase64 ? <Check size={24} /> : <ImagePlus size={24} />}
+                             </div>
+                             
+                             <div className="flex-1 text-left">
+                                 <h3 className="font-semibold text-cosmos-900 group-hover:text-cosmos-600 transition-colors">
+                                     {formData.imageBase64 ? t.changePhoto : t.tripTypeUploadTitle}
+                                 </h3>
+                                 <p className="text-sm text-cosmos-500 leading-tight mt-1">
+                                     {formData.imageBase64 ? t.goodStart : t.tripTypeUploadDesc}
+                                 </p>
+                             </div>
+
+                             {formData.imageBase64 && (
+                                 <div className="w-12 h-12 rounded-lg overflow-hidden border border-white shadow-sm shrink-0">
+                                     <img src={formData.imageBase64} className="w-full h-full object-cover" />
+                                 </div>
+                             )}
+                        </div>
+                    </div>
+
                     <div className="flex flex-col items-center gap-6">
                         <p className="text-cosmos-700 font-medium">{t.tripTypePets}</p>
                         <div className="flex bg-white/50 p-1.5 rounded-full border border-cosmos-200 shadow-sm">
@@ -340,7 +369,7 @@ function App() {
                         </div>
                     </div>
 
-                    <div className="flex justify-between items-center mt-16 max-w-lg mx-auto w-full">
+                    <div className="flex justify-between items-center mt-12 max-w-lg mx-auto w-full">
                         <button 
                             onClick={() => setStep('landing')}
                             className="text-cosmos-500 hover:text-cosmos-700 font-medium px-4 py-2 hover:bg-white/40 rounded-lg transition-colors"

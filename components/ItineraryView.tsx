@@ -555,6 +555,10 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({ data: initialData,
         const originalItem = data.days[dayIdx].items[itemIdx];
         const nextItem = data.days[dayIdx].items[itemIdx + 1];
         
+        // NEW: Gather all existing titles across all days to prevent duplicates
+        // We use titles as the primary key for uniqueness for simplicity
+        const existingTitles = data.days.flatMap(day => day.items.map(i => i.title));
+
         setFlippingItem({ dayIndex: dayIdx, itemIndex: itemIdx });
 
         try {
@@ -563,6 +567,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({ data: initialData,
                 data.destination,
                 formData.groupDescription || '',
                 nextItem?.location,
+                existingTitles, // NEW arg: Pass the list of current activities
                 lang
             );
 

@@ -198,6 +198,7 @@ export const getAlternativeActivity = async (
     destination: string,
     groupDescription: string,
     nextItemLocation: string | undefined,
+    existingActivities: string[],
     lang: 'en' | 'zh'
 ): Promise<ItineraryItem> => {
     if (!apiKey) throw new Error("No API Key");
@@ -216,14 +217,16 @@ export const getAlternativeActivity = async (
     - Group: ${groupDescription}
     - Next Activity Location (if any): ${nextItemLocation || "None/End of day"}
     - Language: ${lang === 'zh' ? "Chinese (Simplified)" : "English"}
+    - **ACTIVITIES TO AVOID (Already in plan):** ${existingActivities.join(", ")}
 
     Task:
     Provide ONE alternative activity that:
     1. Fits the same time slot (${originalItem.time}).
     2. Is geographically close to the original location (so it fits the route).
     3. Is suitable for the group type.
-    4. Is DIFFERENT from the current activity (e.g., if current is a museum, suggest a park or cafe, or a different museum).
-    5. Includes updated transit info to the *next* activity if a next location is provided.
+    4. Is DIFFERENT from the current activity.
+    5. **MUST NOT be any of the activities listed in the "ACTIVITIES TO AVOID" list.**
+    6. Includes updated transit info to the *next* activity if a next location is provided.
 
     Return valid JSON matching the 'ItineraryItem' structure exactly:
     {
